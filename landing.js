@@ -8,12 +8,13 @@ document.addEventListener("DOMContentLoaded", () => {
         const gender = document.getElementById("gender").value.trim();
         const caste = document.getElementById("caste").value.trim();
         const income = document.getElementById("income").value.trim();
+        const education = document.getElementById("education").value.trim();
 
         try {
-            const response = await fetch("http://localhost:3000/schemes", {
+            const response = await fetch("http://localhost:3000/eligible-schemes", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ gender, caste, income })
+                body: JSON.stringify({ gender, caste, income, education })
             });
 
             if (response.ok) {

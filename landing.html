@@ -3,58 +3,218 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Eligibility Criteria</title>
-    <link rel="stylesheet" href="style.css">
-    <script src="landing.js" defer></script>
+    <title>Schemes Landing Page</title>
+    <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-    <div class="container">
-        <h1>Check Your Eligibility for Schemes</h1>
-        <div id="profileSection" style="display: none;">
-            <h2>Profile Information</h2>
-            <form id="profileForm">
-                <input type="text" id="profileGender" placeholder="Gender (Male/Female/Other)" required>
-                <input type="text" id="profileCaste" placeholder="Caste" required>
-                <input type="number" id="profileIncome" placeholder="Annual Income" required>
-                <button type="submit">Save Profile</button>
-            </form>
+    <header>
+        <div class="navbar">
+            <div class="logo"><a href="#" onclick="showHome()">EduSchemes</a></div>
+            <ul class="nav-links">
+                <li><a href="#" onclick="showHome()">Home</a></li>
+                <li><a href="#" onclick="showAbout()">About</a></li>
+                <li><a href="#" onclick="showProfile()">Profile</a></li>
+                <li><a href="eligible.html">Eligible Schemes</a></li>
+                <li><a href="book-appointment.html">Book expert appointment</a></li>
+                <li><a href="user-appointments.html">My Bookings</a></li>
+            </ul>
+            
+            
         </div>
-        <form id="eligibilityForm">
-            <input type="text" id="gender" placeholder="Gender (Male/Female/Other)" required>
-            <input type="text" id="caste" placeholder="Caste" required>
-            <input type="number" id="income" placeholder="Annual Income" required>
-            <button type="submit">Check Eligibility</button>
-        </form>
-        <button id="profileButton">Profile</button>
-        <div id="eligibleSchemes"></div>
-    </div>
+    </header>
+
+    <main>
+        <!-- Home Section with Schemes Table -->
+        <section id="home" class="home">
+            <h1>Available Schemes</h1>
+            <input type="text" id="search" placeholder="Search schemes..." onkeyup="searchSchemes()">
+            <table id="schemesTable">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Description</th>
+                        <th>Caste</th>
+                        <th>Education</th>
+                        <th>Max Income</th>
+                        <th>Gender</th>
+                        <th>Link</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Schemes will be dynamically loaded here -->
+                </tbody>
+            </table>
+        </section>
+
+ <!-- About Section -->
+<section id="about" class="hidden">
+    <h2>About</h2>
+    <p>At <strong>EduSchemes</strong>, our mission is to bridge the gap between students and the countless scholarship opportunities available to them. We understand how overwhelming it can be to navigate the sea of eligibility criteria, deadlines, and application requirements. That’s why we’ve created a user-friendly platform to simplify the process.</p>
     
+    <p>Our website helps users discover educational schemes and scholarships tailored to their unique profiles—based on caste, gender, income, and education level. By providing accurate and up-to-date information, we empower students and their families to make informed decisions about their future.</p>
+    
+    <p>Whether you're a first-time applicant or looking for continued support, <strong>EduSchemes</strong> is your companion in finding the financial assistance you deserve.</p>
+</section>
+
+
+        <!-- Profile Section -->
+        <section id="profile" class="hidden">
+            <h2>Create Profile</h2>
+            <form id="profileForm" onsubmit="createProfile(event)">
+                <label for="name">Name:</label>
+                <input type="text" id="name" required>
+                <label for="age">Age:</label>
+                <input type="number" id="age" required>
+                <label for="gender">Gender:</label>
+                <select id="gender" required>
+                    <option value="" disabled selected>Select Gender</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                    <option value="Other">Other</option>
+                </select>
+                <label for="caste">Caste:</label>
+                <input type="text" id="caste" required>
+                <label for="income">Income:</label>
+                <input type="number" id="income" required>
+                <label for="education">Education:</label>
+                <select id="education" required>
+                    <option value="" disabled selected>Select Education Level</option>
+                    <option value="class 1 to 5">Class 1 to 5</option>
+                    <option value="class 1 to 10">Class 1 to 10</option>
+                    <option value="class 6 to 10">Class 6 to 10</option>
+                    <option value="class 6 to 12">Class 6 to 12</option>
+                    <option value="class 11 and 12">Class 11 and 12</option>
+                    <option value="undergraduate">Undergraduate</option>
+                    <option value="postgraduate">Postgraduate</option>
+                    <option value="undergraduate(abroad)">Undergraduate (Abroad)</option>
+                    <option value="postgraduate(abroad)">Postgraduate (Abroad)</option>
+                </select>
+                               
+                <button type="submit" id="profileSubmitBtn">Create/Update Profile</button>
+            </form>
+        </section>
+    </main>
+
     <script>
-        document.getElementById('profileButton').addEventListener('click', function() {
-            const profileSection = document.getElementById('profileSection');
-            profileSection.style.display = profileSection.style.display === 'none' ? 'block' : 'none';
-        });
+        // Show all schemes on the Home page
+        async function loadSchemes() {
+            try {
+                const response = await fetch('http://localhost:3000/schemes');
+                if (!response.ok) throw new Error('Network response was not ok');
+                const schemes = await response.json();
+                const schemesTable = document.getElementById('schemesTable').querySelector('tbody');
+                schemesTable.innerHTML = ''; // Clear existing data
 
-        document.getElementById('profileForm').addEventListener('submit', async (event) => {
-            event.preventDefault();
-            const gender = document.getElementById('profileGender').value;
-            const caste = document.getElementById('profileCaste').value;
-            const income = document.getElementById('profileIncome').value;
-
-            const response = await fetch('/api/user_profiles', {  // Adjust the endpoint as necessary
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({ gender, caste, income })
-            });
-
-            if (response.ok) {
-                alert('Profile saved successfully!');
-            } else {
-                alert('Error saving profile.');
+                // Add each scheme to the table
+                schemes.forEach(scheme => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${scheme.name}</td>
+                        <td>${scheme.description}</td>
+                        <td>${scheme.caste}</td>
+                        <td>${scheme.education}</td>
+                        <td>${scheme.minIncome}</td>
+                        <td>${scheme.gender}</td>
+                        <td><a href="${scheme.link}" target="_blank">View</a></td> <!-- New Link Column -->
+                    `;
+                    schemesTable.appendChild(row);
+                });
+            } catch (error) {
+                console.error('Failed to load schemes:', error);
             }
-        });
+        }
+
+        // Search schemes in the table
+        function searchSchemes() {
+            const input = document.getElementById('search').value.toLowerCase();
+            const rows = document.querySelectorAll('#schemesTable tbody tr');
+
+            rows.forEach(row => {
+                const cells = row.getElementsByTagName('td');
+                const isVisible = Array.from(cells).some(cell => cell.textContent.toLowerCase().includes(input));
+                row.style.display = isVisible ? '' : 'none';
+            });
+        }
+
+        // Switch to Home (show table, hide others)
+        function showHome() {
+            document.getElementById('home').classList.remove('hidden');
+            document.getElementById('about').classList.add('hidden');
+            document.getElementById('profile').classList.add('hidden');
+        }
+
+        // Switch to About section (hide table)
+        function showAbout() {
+            document.getElementById('home').classList.add('hidden');
+            document.getElementById('about').classList.remove('hidden');
+            document.getElementById('profile').classList.add('hidden');
+        }
+
+        // Switch to Profile section (hide table)
+        function showProfile() {
+            document.getElementById('home').classList.add('hidden');
+            document.getElementById('about').classList.add('hidden');
+            document.getElementById('profile').classList.remove('hidden');
+        }
+
+        // Handle profile creation
+        async function createProfile(event) {
+            event.preventDefault();
+            const name = document.getElementById('name').value;
+            const age = document.getElementById('age').value;
+            const gender = document.getElementById('gender').value;
+            const caste = document.getElementById('caste').value;
+            const income = document.getElementById('income').value;
+            const education = document.getElementById('education').value;
+
+
+            const username = localStorage.getItem('username'); // Get logged-in user
+            if (!username) {
+                alert("Please log in first.");
+                return;
+            }
+
+            const profileData = { username, name, age, gender, caste, income, education };
+
+            try {
+                const response = await fetch('http://localhost:3000/create-profile', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(profileData),
+                });
+
+                const result = await response.json();
+
+                if (response.status === 409) {
+            // If profile exists, update it instead
+            const updateRes = await fetch('http://localhost:3000/update-profile', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(profileData)
+            });
+            const updateResult = await updateRes.json();
+            console.log("Update result:", updateResult);
+
+
+            if (!updateRes.ok) throw new Error(updateResult.message || 'Failed to update profile');
+            alert('Profile updated successfully!');
+            console.log(updateResult);
+        } else if (!response.ok) {
+            throw new Error(result.message || 'Failed to create profile');
+        } else {
+            alert('Profile created successfully!');
+            console.log(result);
+        }
+    } catch (error) {
+        console.error('Error creating profile:', error);
+        alert('Failed to create profile.');
+    }
+}
+
+        // Load schemes when the page is loaded
+        document.addEventListener('DOMContentLoaded', loadSchemes);
     </script>
 </body>
 </html>

@@ -7,8 +7,9 @@
     <link rel="stylesheet" href="style2.css">
     <script src="script2.js" defer></script>
 </head>
-<div id="dashboard-bg"></div>
 <body>
+    <div id="dashboard-bg" class="overlay"></div> <!-- Overlay background -->
+
     <div id="wrapper">
         <!-- Sidebar -->
         <div id="sidebar-wrapper">
@@ -20,26 +21,40 @@
             </ul>
         </div>
 
-        <!-- Page Content -->
-        <div id="page-content-wrapper">
-            <div class="section" id="add" style="display: none;">
-                <h3>Add Scheme</h3>
-                <form id="addForm">
-                    <input type="text" id="schemeName" placeholder="Scheme Name" required>
-                    <textarea id="schemeDescription" placeholder="Description" required></textarea>
-                    <input type="text" id="caste" placeholder="Caste" required>
-                    <input type="text" id="education" placeholder="Education" required>
-                    <select id="gender" required>
-                        <option value="" disabled selected>Select Gender</option>
-                        <option value="Male">Male</option>
-                        <option value="Female">Female</option>
-                        <option value="Other">Other</option>
-                    </select>
-                    <input type="number" id="minIncome" placeholder="Minimum Income" required>
-                    <button type="submit">Add Scheme</button>
-                </form>
-            </div>
+        <!-- Add Scheme Section -->
+<div class="section" id="add" style="display: none;">
+    <h3>Add Scheme</h3>
+    <form id="addForm">
+        <input type="text" id="schemeName" placeholder="Scheme Name" required>
+        <textarea id="schemeDescription" placeholder="Description" required></textarea>
+        <input type="text" id="caste" placeholder="Caste" required>
+        <select id="education" required>
+            <option value="" disabled selected>Select Education Level</option>
+            <option value="class 1 to 5">Class 1 to 5</option>
+            <option value="class 1 to 10">Class 1 to 10</option>
+            <option value="class 6 to 10">Class 6 to 10</option>
+            <option value="class 6 to 12">Class 6 to 12</option>
+            <option value="class 11 and 12">Class 11 and 12</option>
+            <option value="undergraduate">Undergraduate</option>
+            <option value="postgraduate">Postgraduate</option>
+            <option value="undergraduate(abroad)">Undergraduate (Abroad)</option>
+            <option value="postgraduate(abroad)">Postgraduate (Abroad)</option>
+        </select>
+        <select id="gender" required>
+            <option value="" disabled selected>Select Gender</option>
+            <option value="male">Male</option>
+            <option value="female">Female</option>
+            <option value="both">Male and Female</option>
+            <option value="other">Other</option>
+        </select>
+        <input type="number" id="minIncome" placeholder="Maximum Income" required>
+        <input type="url" id="schemeLink" placeholder="Scheme Link (URL)" required> <!-- New field for link -->
+        <button type="submit">Add Scheme</button>
+    </form>
+</div>
 
+
+            <!-- Remove Scheme Section -->
             <div class="section" id="remove" style="display: none;">
                 <h3>Remove Scheme</h3>
                 <form id="removeForm">
@@ -48,6 +63,7 @@
                 </form>
             </div>
 
+            <!-- Maintain Schemes Section -->
             <div class="section" id="maintain" style="display: none;">
                 <h3>Maintain Schemes</h3>
                 <input type="text" id="searchInput" placeholder="Search schemes..." oninput="filterSchemes()">
@@ -60,7 +76,7 @@
                             <th>Caste</th>
                             <th>Education</th>
                             <th>Gender</th>
-                            <th>Min Income</th>
+                            <th>Max Income</th>
                         </tr>
                     </thead>
                     <tbody id="schemesTableBody"></tbody>
@@ -68,90 +84,52 @@
             </div>
         </div>
     </div>
-</body>
-<script>
-    document.addEventListener("DOMContentLoaded", function () {
-    const overlay = document.querySelector('.overlay');
-    const dashboardOptions = document.querySelectorAll('.list-group-item');
 
-    dashboardOptions.forEach(option => {
-        option.addEventListener('click', () => {
-            overlay.classList.add('hide-overlay');
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const overlay = document.querySelector('#dashboard-bg');
+            const dashboardOptions = document.querySelectorAll('.list-group-item');
+
+            dashboardOptions.forEach(option => {
+                option.addEventListener('click', () => {
+                    overlay.classList.add('hide-overlay');
+                });
+            });
         });
-    });
-});
 
-</script>
-</html>
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(section => {
+                section.style.display = 'none';
+            });
+            document.getElementById(sectionId).style.display = 'block';
+        }
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Dashboard</title>
-    <link rel="stylesheet" href="style2.css">
-    <script src="script2.js" defer></script>
-</head>
-<body>
-    <div id="wrapper">
-        <!-- Sidebar -->
-        <div id="sidebar-wrapper">
-            <h2 class="sidebar-heading">Admin Dashboard</h2>
-            <ul class="list-group">
-                <li class="list-group-item" onclick="showSection('add')">Add Scheme</li>
-                <li class="list-group-item" onclick="showSection('remove')">Remove Scheme</li>
-                <li class="list-group-item" onclick="showSection('maintain')">Maintain Schemes</li>
-            </ul>
-        </div>
+        function addScheme(event) {
+            event.preventDefault();
 
-        <!-- Page Content -->
-        <div id="page-content-wrapper">
-            <div class="section" id="add" style="display: none;">
-                <h3>Add Scheme</h3>
-                <form id="addForm">
-                    <input type="text" id="schemeName" placeholder="Scheme Name" required>
-                    <textarea id="schemeDescription" placeholder="Description" required></textarea>
-                    <input type="text" id="caste" placeholder="Caste" required>
-                    <input type="text" id="education" placeholder="Education" required>
-                    <select id="gender" required>
-                        <option value="" disabled selected>Select Gender</option>
-                        <option value="Male">Male</option>
-                        <option value="Female">Female</option>
-                        <option value="Other">Other</option>
-                    </select>
-                    <input type="number" id="minIncome" placeholder="Minimum Income" required>
-                    <button type="submit">Add Scheme</button>
-                </form>
-            </div>
+            // Collecting data from the form
+            const schemeName = document.getElementById('schemeName').value;
+            const schemeDescription = document.getElementById('schemeDescription').value;
+            const caste = document.getElementById('caste').value;
+            const education = document.getElementById('education').value;
+            const gender = document.getElementById('gender').value.toLowerCase(); //convert to Lowercase
+            const minIncome = parseFloat(document.getElementById('minIncome').value); // convert to number
+            const schemeLink = document.getElementById('schemeLink').value; // New Link Field Data
 
-            <div class="section" id="remove" style="display: none;">
-                <h3>Remove Scheme</h3>
-                <form id="removeForm">
-                    <input type="number" id="removeItem" placeholder="Scheme ID" required>
-                    <button type="submit">Remove Scheme</button>
-                </form>
-            </div>
+            // Here, you would typically send this data to your server to be saved in the database
+            console.log({
+                schemeName,
+                schemeDescription,
+                caste,
+                education,
+                gender,
+                minIncome,
+                schemeLink // Include link in data
+            });
 
-            <div class="section" id="maintain" style="display: none;">
-                <h3>Maintain Schemes</h3>
-                <input type="text" id="searchInput" placeholder="Search schemes..." oninput="filterSchemes()">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>Name</th>
-                            <th>Description</th>
-                            <th>Caste</th>
-                            <th>Education</th>
-                            <th>Gender</th>
-                            <th>Min Income</th>
-                        </tr>
-                    </thead>
-                    <tbody id="schemesTableBody"></tbody>
-                </table>
-            </div>
-        </div>
-    </div>
+            // Clear the form
+            document.getElementById('addForm').reset();
+        }
+    </script>
 </body>
 </html>

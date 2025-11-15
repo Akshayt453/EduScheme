@@ -23,12 +23,14 @@ document.addEventListener("DOMContentLoaded", () => {
             if (response.ok) {
                 const user = await response.json();
 
-                // Check if the user is admin
+                // ✅ Store username in localStorage
+                localStorage.setItem("username", username);
+
+                // Redirect based on user type
                 if (username === "admin" && password === "admin") {
-                    window.location.href = "index.html"; // Redirect to index.html if admin
+                    window.location.href = "index.html"; // Admin page
                 } else {
-                    // Redirect to the government site if a regular user
-                    window.location.href = "https://www.maharashtra.gov.in/Site/1604/scheme";
+                    window.location.href = "landing.html"; // Regular user
                 }
             } else {
                 alert("Invalid username or password.");
